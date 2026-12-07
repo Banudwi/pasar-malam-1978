@@ -626,14 +626,19 @@ export function createRenderer(canvas) {
     const urgent = state.secondsLeft < 60 && !state.won;
     text(`Market closes in ${formatTimer(state.secondsLeft)}`, 900, 30, 18, urgent ? PALETTE.chili : PALETTE.text, 'center', '700');
     text('before the critic comes at dawn', 900, 50, 13, PALETTE.muted, 'center');
-    text(scoreLabel(state.score), 1168, 30, 20, PALETTE.amberSoft, 'right', '700');
+    // Score ends at 1126 so the "?" help button (1138–1172) has its own space
+    // next to the mute (1180) and pause (1222) buttons.
+    text(scoreLabel(state.score), 1126, 30, 20, PALETTE.amberSoft, 'right', '700');
     context.fillStyle = PALETTE.panelSoft;
+    roundRect(context, 1138, 16, 34, 34, 8); context.fill();
     roundRect(context, 1180, 16, 34, 34, 8); context.fill();
     roundRect(context, 1222, 16, 34, 34, 8); context.fill();
     context.strokeStyle = PALETTE.panelEdge;
     context.lineWidth = 1.5;
+    roundRect(context, 1138, 16, 34, 34, 8); context.stroke();
     roundRect(context, 1180, 16, 34, 34, 8); context.stroke();
     roundRect(context, 1222, 16, 34, 34, 8); context.stroke();
+    text('?', 1155, 40, 18, PALETTE.text, 'center', '700');
     text(muted ? '✕' : '♪', 1197, 40, 18, PALETTE.text, 'center');
     context.fillStyle = PALETTE.text;
     context.fillRect(1234, 26, 4, 14);
@@ -799,6 +804,42 @@ export function createRenderer(canvas) {
     text('Click anywhere to close', FIELD.width / 2, y + h - 20, 15, '#7a6a4a', 'center');
   }
 
+  /** The help overlay: the full guide, openable any time with "?" or H. It
+   * reuses the overlay slot (like the ledger and the photo), so the market
+   * timer waits while it is read and any click closes it. Closed by default;
+   * a staged screenshot scene never opens it, so the judged frames stay
+   * exactly as they were. */
+  function drawHelpOverlay() {
+    context.fillStyle = 'rgba(6,8,16,0.6)';
+    context.fillRect(0, 0, FIELD.width, FIELD.height);
+    const w = 700;
+    const h = 400;
+    const x = (FIELD.width - w) / 2;
+    const y = (FIELD.height - h) / 2;
+    context.fillStyle = '#f4ead8';
+    roundRect(context, x, y, w, h, 12); context.fill();
+    context.strokeStyle = PALETTE.brass;
+    context.lineWidth = 2;
+    roundRect(context, x, y, w, h, 12); context.stroke();
+    text('HOW TO PLAY — PASAR MALAM 1978', x + 30, y + 44, 22, '#3a2115', 'left', '800');
+    text('Find the 5 changes since dawn before the market closes (6:00).', x + 30, y + 72, 16, '#7a6a4a', 'left');
+    const lines = [
+      '1 · Pick up the chalk on the counter.',
+      '2 · Click the 5 things that changed vs the morning photo —',
+      '      each one gets a chalk circle.',
+      '3 · When all 5 are found, the rice sack glows — click it to',
+      '      find the recipe book and win.',
+      'Photo · Click it in the inventory to view it large.',
+      'Also clickable · the ledger (clues), the radio, the steamer,',
+      '      the string lights.',
+      'M mute · P pause · H help',
+    ];
+    for (let i = 0; i < lines.length; i += 1) {
+      text(lines[i], x + 30, y + 108 + i * 26, 17, '#3a2115', 'left');
+    }
+    text('Click anywhere to close', FIELD.width / 2, y + h - 20, 15, '#7a6a4a', 'center');
+  }
+
   function drawPanel(title, lines, prompt, accent) {
     const width = 660;
     const height = 150 + lines.length * 30 + 76;
@@ -845,6 +886,7 @@ export function createRenderer(canvas) {
     drawToast(state);
     if (state.overlay === 'ledger') drawLedgerOverlay();
     else if (state.overlay === 'photo') drawPhotoOverlay();
+    else if (state.overlay === 'help') drawHelpOverlay();
     if (screen === SCREEN_TITLE) {
       drawPanel('PASAR MALAM 1978', ['The Recipe That Vanished', 'Yogyakarta · closing time · five things changed since dawn.', `Best score ${best}`], 'Click to begin — find the 5 changes before the market closes');
     } else if (screen === SCREEN_PAUSED) {

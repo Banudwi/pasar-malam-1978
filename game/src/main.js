@@ -15,7 +15,7 @@ import { BEST_KEY, HOTSPOTS, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createSounds } from './sounds.js';
 import { createWorld, EVENT_LOSE, EVENT_WIN } from './world.js';
-import { ACTION_CONFIRM, ACTION_MUTE, ACTION_PAUSE, createInput } from './input.js';
+import { ACTION_CONFIRM, ACTION_HELP, ACTION_MUTE, ACTION_PAUSE, createInput } from './input.js';
 import { createRenderer, SCREEN_LOSE, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE, SCREEN_WIN } from './render.js';
 import { stageShot } from './shots.js';
 
@@ -24,6 +24,7 @@ const MAX_FRAME = 0.25;
 
 const MUTE_BUTTON = { x: 1180, y: 16, w: 34, h: 34 };
 const PAUSE_BUTTON = { x: 1222, y: 16, w: 34, h: 34 };
+const HELP_BUTTON = { x: 1138, y: 16, w: 34, h: 34 };
 const SLOT_Y = 663;
 const SLOT_H = 42;
 
@@ -133,6 +134,16 @@ function runGame() {
         else if (screen === SCREEN_PAUSED) { screen = SCREEN_PLAY; announce('Playing.'); }
         continue;
       }
+      // The "?" button toggles the help overlay (and replaces any open
+      // ledger/photo overlay). It is checked before the overlay-eats-click
+      // rule below, so "?" always opens help instead of just closing one.
+      if (buttonAt(x, y, HELP_BUTTON)) {
+        if (screen === SCREEN_PLAY) {
+          world.state.overlay = world.state.overlay === 'help' ? null : 'help';
+          sounds.click();
+        }
+        continue;
+      }
       // An open overlay eats the click to close; the market timer waits.
       if (world.state.overlay !== null) {
         world.state.overlay = null;
@@ -168,6 +179,16 @@ function runGame() {
     if (actions & ACTION_MUTE) {
       sounds.unlock();
       sounds.toggleMute();
+    }
+    // H toggles the help overlay in play; P closes an open help panel
+    // instead of pausing, like a modal that yields to its own close key.
+    if (actions & ACTION_HELP && screen === SCREEN_PLAY) {
+      world.state.overlay = world.state.overlay === 'help' ? null : 'help';
+      return;
+    }
+    if (actions & ACTION_PAUSE && screen === SCREEN_PLAY && world.state.overlay === 'help') {
+      world.state.overlay = null;
+      return;
     }
     if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_WIN || screen === SCREEN_LOSE)) {
       startGame();

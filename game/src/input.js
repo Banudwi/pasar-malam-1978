@@ -8,6 +8,7 @@ import { FIELD } from './config.js';
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
 export const ACTION_MUTE = 4;
+export const ACTION_HELP = 8;
 
 const CONFIRM = new Set(['Space', 'Enter']);
 const PAUSE = new Set(['KeyP', 'Escape']);
@@ -26,6 +27,8 @@ export function createInput(canvas) {
       if (!event.repeat) actions |= ACTION_PAUSE;
     } else if (MUTE.has(event.code)) {
       if (!event.repeat) actions |= ACTION_MUTE;
+    } else if (event.code === 'KeyH') {
+      if (!event.repeat) actions |= ACTION_HELP;
     } else if (event.code === 'Digit1' || event.code === 'Digit2') {
       clicks.push({ kind: 'slot', slot: event.code === 'Digit1' ? 0 : 1 });
     } else {
