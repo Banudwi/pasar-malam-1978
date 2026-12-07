@@ -23,7 +23,7 @@ Every point-and-click game has hotspots. This one has a *proof*: the morning pho
 5. Read the **ledger** (Buku kas — every deal is a clue) and view the **photo** for hints. The steamer and the radio are there for flavour.
 6. When all five are found, click the glowing rice sack. Win before the market closes in 6:00, or try again.
 
-Keys: **P** or **Esc** pause, **M** mute, **Space**/**Enter** confirm, **1**/**2** select an inventory slot. Mouse and touch both work.
+Keys: **P** or **Esc** pause, **M** mute, **Space**/**Enter** confirm, **1**/**2** select an inventory slot. Mouse and touch both work. Stuck? The **?** button (top right) or **H** opens the help panel any time — the market timer waits while it is open.
 
 ## Honest scope
 
